@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>亚马逊新品项目时间线</title>
+<script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --bg: #f0f2f5;
+    --card: #fff;
+    --border: #e5e7eb;
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --gray: #6b7280;
+    --gray-light: #f3f4f6;
+    --text: #111827;
+    --text-muted: #6b7280;
+    --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,.1);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── 顶部栏 ── */
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  header h1 { font-size: 17px; font-weight: 700; color: var(--primary); flex: 1; }
+  header .badge { background: var(--primary-light); color: var(--primary); font-size: 12px; padding: 2px 10px; border-radius: 20px; font-weight: 600; }
+
+  /* ── 主布局 ── */
+  .layout { display: flex; gap: 0; min-height: calc(100vh - 60px); }
+
+  /* ── 左侧面板 ── */
+  .sidebar {
+    width: 320px;
+    min-width: 280px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--gray-light);
+  }
+  .sidebar-header h2 { font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+
+  /* 锚点时间设置 */
+  .anchor-block {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    color: #fff;
+  }
+  .anchor-block label { font-size: 12px; opacity: .8; display: block; margin-bottom: 6px; }
+  .anchor-block .anchor-title { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .anchor-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .anchor-row label { font-size: 12px; opacity: .85; min-width: 60px; }
+  .anchor-row input[type=date] {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 6px;
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+  }
+  .anchor-row input[type=date]:focus { border-color: rgba(255,255,255,.6); background: rgba(255,255,255,.25); }
+  .anchor-row input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .7; cursor: pointer; }
+  .anchor-days { font-size: 12px; opacity: .8; margin-top: 4px; }
+
+  .btn-calc {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 0;
+    background: rgba(255,255,255,.2);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-calc:hover { background: rgba(255,255,255,.3); }
+
+  /* 项目信息 */
+  .project-block { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .project-block h3 { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; }
+  .field-row { display: flex; flex-direction: column; margin-bottom: 10px; }
+  .field-row label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .field-row input, .field-row textarea, .field-row select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--card);
+    outline: none;
+    transition: border-color .15s;
+    font-family: inherit;
+  }
+  .field-row input:focus, .field-row textarea:focus, .field-row select:focus { border-color: var(--primary); }
+  .field-row textarea { resize: vertical; min-height: 56px; }
+
+  /* 模块筛选 */
+  .filter-block { padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .filter-block h3 { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; }
+  .module-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    color: var(--text-muted);
+    background: var(--card);
+    transition: all .15s;
+    font-weight: 500;
+  }
+  .chip.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .chip:hover { border-color: var(--primary); }
+
+  /* 负责人筛选 */
+  .executor-filter { padding: 12px 20px; }
+  .executor-filter h3 { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
+  .executor-filter select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+  }
+
+  .btn-restore {
+    width: 100%;
+    padding: 8px 0;
+    margin-top: 10px;
+    background: var(--gray-light);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-restore:hover { background: #e5e7eb; color: var(--text); }
+
+  .btn-primary {
+    width: 100%;
+    margin-top: 14px;
+    padding: 10px 0;
+    background: var(--success);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s;
+    box-shadow: 0 2px 4px rgba(22, 163, 74, 0.2);
+  }
+  .btn-primary:hover { background: #15803d; }
+
+  /* ── 右侧主内容 ── */
+  .main-content { flex: 1; overflow: auto; padding: 24px; }
+
+  /* ── 统计卡片 ── */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    border-left: 3px solid var(--primary);
+  }
+  .stat-card.done { border-left-color: var(--success); }
+  .stat-card.doing { border-left-color: var(--warning); }
+  .stat-card.todo { border-left-color: var(--gray); }
+  .stat-card .num { font-size: 26px; font-weight: 700; line-height: 1.2; }
+  .stat-card .lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ── 时间轴头部 ── */
+  .timeline-wrapper {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .timeline-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--gray-light);
+  }
+  .timeline-toolbar h2 { font-size: 15px; font-weight: 700; flex: 1; }
+  .view-toggle { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .view-btn { padding: 5px 14px; font-size: 12px; cursor: pointer; background: var(--card); border: none; color: var(--text-muted); font-weight: 500; }
+  .view-btn.active { background: var(--primary); color: #fff; }
+
+  /* ── 甘特图区域 (新版设计) ── */
+  .gantt-container { overflow: auto; max-height: calc(100vh - 210px); background: var(--bg); }
+  .gantt-table { width: max-content; border-collapse: separate; border-spacing: 0; background: #fff; }
+  
+  .gantt-table th, .gantt-table td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid #f1f5f9;
+    background: inherit;
+    box-sizing: border-box;
+  }
+  
+  .gantt-row { background: #fff; transition: background .1s; cursor: pointer; }
+  .gantt-row:hover { background: #f8fafc; }
+  .gantt-row.group-row { background: #f1f5f9; }
+  .gantt-row.group-row:hover { background: #e8edf5; }
+  .gantt-row.highlight { background: #fff7ed; }
+
+  /* 冻结列 (左侧) */
+  .task-col { position: sticky; left: 0; z-index: 10; width: 240px; min-width: 240px; max-width: 240px; }
+  .executor-col { position: sticky; left: 240px; z-index: 10; width: 90px; min-width: 90px; max-width: 90px; }
+  .date-col { position: sticky; left: 330px; z-index: 10; width: 116px; min-width: 116px; max-width: 116px; border-right: 2px solid #94a3b8 !important; }
+  
+  /* 表头吸顶 */
+  .gantt-header th { position: sticky; top: 0; z-index: 11; background: #f8fafc; font-size: 11px; color: var(--text-muted); font-weight: 600; padding: 4px; text-align: center; }
+  .gantt-header .month-row th { height: 32px; background: #e2e8f0; color: #334155; font-weight: 700; font-size: 12px; top: 0; }
+  .gantt-header .day-row th { top: 32px; }
+
+  /* 左上角重叠区需要最高层级 */
+  .gantt-header th.task-col, .gantt-header th.executor-col, .gantt-header th.date-col {
+    z-index: 22; background: #cbd5e1; color: #0f172a; border-bottom: 1px solid #94a3b8;
+  }
+
+  .gantt-row td { padding: 0 4px; font-size: 13px; vertical-align: middle; white-space: nowrap; height: 34px; }
+  
+  .task-indent { display: inline-flex; align-items: center; gap: 6px; width: 100%; overflow: hidden; padding-right: 8px;}
+  .task-indent-pad { display: inline-block; }
+  .task-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .task-name { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .group-row .task-name { font-weight: 700; font-size: 13px; }
+  
+  .gantt-row td.executor-col { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
+  .gantt-row td.date-col { font-size: 11px; color: var(--text-muted); padding: 0 4px; }
+  
+  .quick-date {
+    font-size: 10.5px;
+    padding: 0px 2px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    cursor: pointer;
+    width: 104px;
+    outline: none;
+    display: block;
+  }
+  .quick-date:hover, .quick-date:focus {
+    border-color: var(--primary);
+    background: #fff;
+    color: var(--text);
+  }
+  
+  .day-cell { padding: 0 !important; position: relative; }
+  .month-start { border-left: 2px solid #94a3b8 !important; }
+
+  /* 甘特条 */
+  .gantt-bar {
+    position: absolute; top: 50%; transform: translateY(-50%); height: 20px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; cursor: pointer; transition: opacity .15s, transform .1s; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  }
+  .gantt-bar:hover { opacity: 1; transform: translateY(-50%) scale(1.02); z-index: 5; box-shadow: 0 4px 6px rgba(0,0,0,.2); }
+  .status-done { background: #16a34a; }
+  .status-doing { background: #2563eb; }
+  .status-todo { background: #9ca3af; }
+  .status-delayed { background: #dc2626; }
+  .status-overdue { background: #dc2626; }
+  .anchor-bar { background: #f59e0b; border: 2px solid #d97706; }
+  .bar-label { padding: 0 4px; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+
+  /* 状态 badge */
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .status-done { background: var(--success-light); color: var(--success); }
+  .status-doing { background: var(--primary-light); color: var(--primary); }
+  .status-todo { background: var(--gray-light); color: var(--gray); }
+  .status-delayed { background: var(--danger-light); color: var(--danger); }
+  .status-overdue { background: var(--danger-light); color: var(--danger); }
+
+  /* ── 卡片视图 (按模块分区) ── */
+  .card-view { padding: 20px; }
+  .card-module-section { margin-bottom: 30px; }
+  .card-module-header { 
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px; 
+    padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  }
+  .card-module-title { font-size: 16px; font-weight: 700; color: var(--text); }
+  .card-module-count { font-size: 12px; background: var(--gray-light); color: var(--text-muted); padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+  
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  
+  .task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .task-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); border-color: var(--primary); }
+  
+  /* 左侧状态色带 */
+  .tc-status-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+  .task-card.is-done .tc-status-bar { background: var(--success); }
+  .task-card.is-todo .tc-status-bar, .task-card.is-doing .tc-status-bar { background: var(--gray); }
+  .task-card.is-delayed .tc-status-bar { background: var(--danger); }
+  .task-card.is-overdue .tc-status-bar { background: var(--danger); }
+  .task-card.is-anchor .tc-status-bar { background: var(--warning); }
+  
+  /* 预警徽章 */
+  .tc-warning-badge { 
+    position: absolute; top: 12px; right: 12px; 
+    font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600;
+  }
+  .badge-red { background: #fee2e2; color: #dc2626; border: 1px solid #f87171; }
+  .badge-yellow { background: #fef9c3; color: #d97706; border: 1px solid #fde047; }
+  .badge-blue { background: #dbeafe; color: #2563eb; border: 1px solid #93c5fd; }
+  
+  .tc-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; padding-right: 60px; line-height: 1.4; }
+  
+  .tc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .tc-icon { display: inline-flex; align-items: center; justify-content: center; width: 20px; color: var(--gray); }
+  
+  .tc-footer { 
+    display: flex; justify-content: space-between; align-items: center; 
+    margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); 
+  }
+  .tc-date-range { font-size: 11px; font-family: monospace; background: #f8fafc; padding: 3px 6px; border-radius: 4px; }
+  
+  .avatar {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--primary-light); color: var(--primary);
+    font-size: 11px; font-weight: 700; border: 2px solid #fff;
+  }
+  .avatar-group { display: flex; margin-left: 8px; }
+  .avatar-group .avatar:not(:first-child) { margin-left: -8px; }
+
+  /* ── 详情弹窗 ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card);
+    border-radius: 14px;
+    width: 540px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,.2);
+  }
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-header h3 { flex: 1; font-size: 17px; font-weight: 700; }
+  .modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted); padding: 0 4px; }
+  .modal-body { padding: 20px 24px; }
+  .detail-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: start;
+  }
+  .detail-row .label { font-size: 12px; color: var(--text-muted); padding-top: 2px; }
+  .detail-row .value { font-size: 13px; }
+  .timeline-hint {
+    background: var(--primary-light);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--primary);
+    line-height: 1.6;
+  }
+  .timeline-hint strong { font-weight: 700; }
+
+  /* 编辑区 */
+  .edit-section { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .edit-section h4 { font-size: 13px; font-weight: 600; margin-bottom: 12px; color: var(--text-muted); }
+  .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .edit-field label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .edit-field input, .edit-field select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    outline: none;
+  }
+  .edit-field input:focus, .edit-field select:focus { border-color: var(--primary); }
+  .btn-save {
+    margin-top: 12px;
+    padding: 8px 24px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-save:hover { background: #1d4ed8; }
+
+  /* 删除按钮 */
+  .btn-delete {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-delete:hover { background: #fca5a5; color: #991b1b; }
+
+  /* ── 响应式 ── */
+  @media (max-width: 768px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* 锚点线 */
+  .anchor-vline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #f59e0b;
+    opacity: .7;
+    z-index: 4;
+    pointer-events: none;
+  }
+  
+  /* 打印 */
+  @media print {
+    .sidebar, header .badge, .btn-calc, .view-toggle { display: none; }
+    .main-content { padding: 0; }
+  }
+</style>
+
+<script>
+// --- 静态页面拦截脚本 (脱离后端运行) ---
+window.__STATIC_PROJECT_NAME__ = "NX-3D投影仪 1.0 代运营";
+window.__STATIC_PROJECT_DATA__ = {"shipDate": "2026-06-01", "onShelfDate": "2026-07-01", "projName": "NX-3D\u6295\u5f71\u4eea 1.0 \u4ee3\u8fd0\u8425", "projCreator": "Cleo", "opLead": "Cleo", "designLead": "\u5916\u5305", "projNote": "", "feishuWebhook": "", "taskOverrides": [{"id": "ship_to_shelf", "startOffset": -26, "durationDays": 26, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "anchor"}, {"id": "logistics_plan", "startOffset": -60, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "stock_inspect", "startOffset": -50, "durationDays": 14, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "qty_seed", "startOffset": -50, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "qty_main", "startOffset": -45, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "ship_logistics", "startOffset": -30, "durationDays": 30, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "create_fba", "startOffset": -30, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "channel_ship", "startOffset": -28, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "airfreight", "startOffset": -23, "durationDays": 14, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "arrival", "startOffset": -10, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "manual", "startOffset": -70, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba,\u8bbe\u8ba1\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "manual_write", "startOffset": -70, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "video_card_write", "startOffset": -68, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "video_script", "startOffset": -65, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "video_shoot", "startOffset": -62, "durationDays": 4, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "video_card_design", "startOffset": -60, "durationDays": 5, "executor": "\u8bbe\u8ba1\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "video_youtube", "startOffset": -56, "durationDays": 2, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "video_qrcode", "startOffset": -54, "durationDays": 2, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "product_img", "startOffset": -60, "durationDays": 25, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "img_demand", "startOffset": -60, "durationDays": 7, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "main_img_demand", "startOffset": -59, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "aplus_demand", "startOffset": -57, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "brand_story_demand", "startOffset": -55, "durationDays": 4, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "flagship_demand", "startOffset": -53, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "img_make", "startOffset": -50, "durationDays": 16, "executor": "\u8bbe\u8ba1\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "main_img_make", "startOffset": -50, "durationDays": 11, "executor": "\u8bbe\u8ba1\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "aplus_make", "startOffset": -50, "durationDays": 11, "executor": "\u8bbe\u8ba1\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "brand_story_make", "startOffset": -42, "durationDays": 6, "executor": "\u8bbe\u8ba1\u8d1f\u8d23\u4eba", "status": "done"}, {"id": "flagship_make", "startOffset": -38, "durationDays": 6, "executor": "\u8bbe\u8ba1\u8d1f\u8d23\u4eba", "status": "done"}, {"id": "listing", "startOffset": -52, "durationDays": 23, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "title_write", "startOffset": -52, "durationDays": 2, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "points_write", "startOffset": -52, "durationDays": 2, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "title_upload", "startOffset": -37, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "main_img_upload", "startOffset": -36, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "aplus_upload", "startOffset": -36, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "manual_upload", "startOffset": -33, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "video_upload", "startOffset": -33, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "done"}, {"id": "brand_story_upload", "startOffset": -33, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "account", "startOffset": -70, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc1", "startOffset": -70, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc1_buy", "startOffset": -70, "durationDays": 2, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc1_commission", "startOffset": -69, "durationDays": 2, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc2", "startOffset": -70, "durationDays": 16, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc2_buy", "startOffset": -70, "durationDays": 16, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc2_review", "startOffset": -40, "durationDays": 30, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc3", "startOffset": -55, "durationDays": 11, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc3_buy", "startOffset": -55, "durationDays": 11, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc3_review", "startOffset": 10, "durationDays": 92, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc4", "startOffset": -55, "durationDays": 11, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc4_buy", "startOffset": -55, "durationDays": 11, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc4_review", "startOffset": 11, "durationDays": 92, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc5", "startOffset": 40, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc5_buy", "startOffset": 40, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "acc5_merge", "startOffset": 51, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "promotion", "startOffset": -30, "durationDays": 11, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "offsite", "startOffset": -10, "durationDays": 6, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "kol", "startOffset": -10, "durationDays": 6, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "model_select", "startOffset": -10, "durationDays": 6, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "kol_demand", "startOffset": -10, "durationDays": 6, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "promo_plan", "startOffset": -57, "durationDays": 18, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "review_demand", "startOffset": -57, "durationDays": 4, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "review_order", "startOffset": -39, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "systems", "startOffset": -65, "durationDays": 14, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "lingxing", "startOffset": -65, "durationDays": 14, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "store_import", "startOffset": -65, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "done"}, {"id": "role_perm", "startOffset": -64, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "add_member", "startOffset": -64, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "product_import", "startOffset": -62, "durationDays": 7, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "logistics_import", "startOffset": -58, "durationDays": 5, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "woot", "startOffset": -55, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "review_sys", "startOffset": -50, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "kol_sys", "startOffset": -48, "durationDays": 10, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}, {"id": "hire", "startOffset": -57, "durationDays": 11, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo", "deleted": true}, {"id": "hire_spec", "startOffset": -57, "durationDays": 11, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo", "deleted": true}, {"id": "hire_write", "startOffset": -57, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo", "deleted": true}, {"id": "hire_interview", "startOffset": -53, "durationDays": 1, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo", "deleted": true}, {"id": "sales_plan", "startOffset": -56, "durationDays": 6, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo", "deleted": true}, {"id": "sales_write", "startOffset": -56, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo", "deleted": true}, {"id": "sales_review", "startOffset": -53, "durationDays": 3, "executor": "\u8fd0\u8425\u8d1f\u8d23\u4eba", "status": "todo"}]};
+
+const originalFetch = window.fetch;
+window.fetch = async function(url, options) {
+    if (url.includes('/api/projects?detailed=1')) {
+        return { ok: true, json: async () => [{name: window.__STATIC_PROJECT_NAME__, opLead: window.__STATIC_PROJECT_DATA__.opLead || ''}] };
+    }
+    if (url.includes(`/api/projects/`)) {
+        if (options && (options.method === 'POST' || options.method === 'DELETE')) {
+            console.log('静态页面禁用保存修改');
+            return { ok: true, json: async () => ({status: 'ok'}) };
+        }
+        return { ok: true, json: async () => window.__STATIC_PROJECT_DATA__ };
+    }
+    if (url.includes('/api/push/')) {
+        alert("静态公开页面已禁用推送功能。");
+        return { ok: true, json: async () => ({status: 'ok', msg: '静态页面不推送'}) };
+    }
+    return originalFetch(url, options);
+};
+
+// 隐藏部分不需要对客户展示的控件（如侧边栏的新建、删除、Webhook等）
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+        const btnDelete = document.querySelector('button[title="删除当前型号"]');
+        if(btnDelete) btnDelete.style.display = 'none';
+        
+        const webhookInput = document.getElementById('feishuWebhook');
+        if(webhookInput && webhookInput.parentElement) webhookInput.parentElement.style.display = 'none';
+        
+        const btnPush = document.querySelector('button[onclick="saveAndPush()"]');
+        if(btnPush) btnPush.style.display = 'none';
+        
+        const sidebarSelect = document.getElementById('projectSelector');
+        if (sidebarSelect) sidebarSelect.disabled = true;
+    }, 500);
+});
+</script>
+
+</head>
+<body>
+
+<header>
+  <h1>🚀 亚马逊新品项目时间线</h1>
+  <span class="badge" id="projectBadge">新品筹备期</span>
+  <span style="font-size:13px;color:#6b7280;" id="headerProject"></span>
+</header>
+
+<div class="layout">
+  <!-- 左侧面板 -->
+  <aside class="sidebar">
+    <!-- 型号切换器 -->
+    <div style="padding: 16px 20px; background: var(--gray-light); border-bottom: 1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div style="font-size:12px;color:var(--text-muted);font-weight:600;">切换型号管理</div>
+      </div>
+      <select id="globalOpFilter" style="width:100%;padding:6px;border:1px solid var(--border);border-radius:4px;outline:none;margin-bottom:8px;font-size:12px;color:var(--text);" onchange="filterProjects()">
+        <option value="">👤 全部运营负责人</option>
+        <option value="Cleo">Cleo</option>
+        <option value="Carol">Carol</option>
+        <option value="Michael">Michael</option>
+      </select>
+      <div style="display:flex;gap:8px;">
+        <select id="projectSelector" style="flex:1;padding:6px;border:1px solid var(--border);border-radius:4px;outline:none;" onchange="switchProject()">
+          <option value="">+ 新建型号项目</option>
+        </select>
+        <button onclick="deleteCurrentProject()" style="padding:6px;background:var(--danger-light);color:var(--danger);border:none;border-radius:4px;cursor:pointer;font-size:12px;" title="删除当前型号">🗑️</button>
+      </div>
+    </div>
+
+    <!-- 锚点设置 -->
+    <div class="anchor-block">
+      <div class="anchor-title">⚓ 时间基准设置</div>
+      <div class="anchor-row">
+        <label>发货日</label>
+        <input type="date" id="shipDate" />
+      </div>
+      <div class="anchor-row">
+        <label>上架日</label>
+        <input type="date" id="onShelfDate" />
+      </div>
+      <div class="anchor-days" id="anchorDaysHint">发货到上架：— 天</div>
+      <button class="btn-calc" onclick="recalcAll()">重新推算时间线</button>
+    </div>
+
+    <!-- 项目信息 -->
+    <div class="project-block">
+      <h3>项目信息及人员分配（自动保存）</h3>
+      <div class="field-row">
+        <label>所属项目 / 型号</label>
+        <input type="text" id="projName" placeholder="如：RK-Y68, RK-RA-9" />
+      </div>
+          <div class="field-row">
+        <label>填写人 (信息登记)</label>
+        <select id="projCreator">
+          <option value="">请选择填写人</option>
+          <option value="金阳">金阳</option>
+          <option value="Cleo">Cleo</option>
+          <option value="Carol">Carol</option>
+          <option value="Ling">Ling</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>运营负责人</label>
+        <select id="opLead">
+          <option value="">请选择运营负责人</option>
+          <option value="Cleo">Cleo</option>
+          <option value="Carol">Carol</option>
+          <option value="Michael">Michael</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>设计负责人</label>
+        <select id="designLead">
+          <option value="">请选择设计负责人</option>
+          <option value="于双霖">于双霖</option>
+          <option value="外包">外包</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <label>备注</label>
+        <textarea id="projNote" placeholder="项目说明、特殊要求…"></textarea>
+      </div>
+      <div class="field-row" style="margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 10px;">
+        <label>🤖 飞书机器人配置 (Webhook)</label>
+        <input type="text" id="feishuWebhook" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." style="font-size: 11px;" />
+        <div style="font-size: 10px; color: #ef4444; margin-top: 4px;">* 必填：用于每日自动推送</div>
+      </div>
+      <button class="btn-primary" onclick="saveAndPush()">💾 保存并推送至飞书</button>
+    </div>
+
+    <!-- 模块筛选 -->
+    <div class="filter-block">
+      <h3>模块筛选</h3>
+      <div class="module-chips" id="moduleChips"></div>
+    </div>
+
+    <!-- 负责人筛选 & 任务管理 -->
+    <div class="executor-filter">
+      <h3>负责人筛选</h3>
+      <select id="executorFilter" onchange="renderView()">
+        <option value="">全部负责人</option>
+      </select>
+      
+      <button class="btn-restore" onclick="restoreDeleted()">♻️ 恢复已删除的冗余任务</button>
+      <button class="btn-restore" onclick="resetAllStatus()">🔄 重置所有任务为未开始</button>
+      <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);">
+        <button class="btn-primary" style="width: 100%; margin-bottom: 6px; padding: 8px;" onclick="addNewTask()">➕ 手动添加新任务</button>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn-primary" style="flex: 1; margin: 0; padding: 8px; background: var(--success); box-shadow: none;" onclick="batchChangeStatus('done')">✅ 批量完成</button>
+          <button class="btn-delete" style="flex: 1; margin: 0; padding: 8px; border-radius: 6px; border: none; cursor: pointer; font-weight: 500;" onclick="batchDeleteTasks()">🗑️ 批量删除</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主内容 -->
+  <main class="main-content">
+    <!-- 统计 -->
+    <div class="stats-row" id="statsRow"></div>
+
+    <!-- 时间线 -->
+    <div class="timeline-wrapper">
+      <div class="timeline-toolbar">
+        <h2>项目时间线</h2>
+        <div style="display:flex; gap:16px; align-items:center;">
+          <label style="display:flex; align-items:center; gap:4px; font-size:12px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="showDoneCheck" onchange="toggleShowDone(this.checked)"> 显示已完成任务
+          </label>
+          <div class="view-toggle">
+            <button class="view-btn active" id="btnZoom32" onclick="setZoom(32)">宽版</button>
+            <button class="view-btn" id="btnZoom16" onclick="setZoom(16)">紧凑</button>
+            <button class="view-btn" id="btnZoom8" onclick="setZoom(8)">全局</button>
+          </div>
+          <div class="view-toggle">
+            <button class="view-btn active" id="btnGantt" onclick="switchView('gantt')">甘特图</button>
+            <button class="view-btn" id="btnCard" onclick="switchView('card')">卡片</button>
+          </div>
+        </div>
+      </div>
+      <div id="viewContainer"></div>
+    </div>
+  </main>
+</div>
+
+<!-- 详情弹窗 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <div>
+        <div id="modalBadge" style="margin-bottom:6px;"></div>
+        <h3 id="modalTitle"></h3>
+      </div>
+      <button class="modal-close" onclick="closeModalDirect()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  数据：基于 Excel 提取的任务模板
+//  将特定执行人替换为身份角色："运营负责人", "设计负责人"
+// ════════════════════════════════════════════════
+
+const TASK_TEMPLATE = [
+  // ── 物流核心链路（以发货到上架为锚点）──
+  { id: 'ship_to_shelf', name: '发货到上架', parent: '发货与物流', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -26, durationDays: 26, isAnchor: true, detail: '从发货到FBA上架的完整时间段，是整个项目的核心时间锚点' },
+  { id: 'logistics_plan', name: '物流计划', parent: null, module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -60, durationDays: 10, detail: '制定整体物流方案' },
+  { id: 'stock_inspect', name: '备货与质检', parent: '物流计划', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -50, durationDays: 14, detail: '备货数量确认及产品质量检验' },
+  { id: 'qty_seed', name: '确定发货数量（种子链接）', parent: '备货与质检', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -50, durationDays: 5, detail: '根据种子链接销售预测确定发货数量' },
+  { id: 'qty_main', name: '确定发货数量（主链接）', parent: '备货与质检', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -45, durationDays: 5, detail: '根据主链接销售预测确定发货数量' },
+  { id: 'ship_logistics', name: '发货与物流', parent: '物流计划', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -30, durationDays: 30, detail: '整个发货物流流程管理' },
+  { id: 'create_fba', name: '创建FBA货件', parent: '发货与物流', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -30, durationDays: 3, detail: '在亚马逊后台创建FBA入库货件' },
+  { id: 'channel_ship', name: '渠道选择与发货', parent: '发货与物流', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -28, durationDays: 5, detail: '选择空运/海运等物流渠道并安排发货' },
+  { id: 'airfreight', name: '空运', parent: '渠道选择与发货', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -23, durationDays: 14, detail: '空运运输，约7-14天到达美国仓库' },
+  { id: 'arrival', name: '到货', parent: '发货与物流', module: '供应链与物流', phase: '新品筹备期', executor: '运营负责人', startOffset: -10, durationDays: 10, detail: '货物抵达FBA仓库并完成收货' },
+
+  // ── Listing 与视觉中心 ──
+  { id: 'manual', name: '说明书（含手卡）', parent: null, module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人,设计负责人', startOffset: -70, durationDays: 10, detail: '产品说明书和操作视频手卡的完整制作' },
+  { id: 'manual_write', name: '说明书撰写', parent: '说明书（含手卡）', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -70, durationDays: 5, detail: '' },
+  { id: 'video_card_write', name: '操作视频手卡撰写', parent: '说明书（含手卡）', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -68, durationDays: 5, detail: '' },
+  { id: 'video_script', name: '操作视频脚本撰写', parent: '操作视频手卡撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -65, durationDays: 3, detail: '' },
+  { id: 'video_shoot', name: '操作视频拍摄', parent: '操作视频手卡撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -62, durationDays: 4, detail: '' },
+  { id: 'video_card_design', name: '操作视频手卡设计', parent: '操作视频手卡撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '设计负责人', startOffset: -60, durationDays: 5, detail: '' },
+  { id: 'video_youtube', name: '操作视频上传YouTube并生成二维码', parent: '操作视频手卡撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -56, durationDays: 2, detail: '' },
+  { id: 'video_qrcode', name: '操作视频手卡粘贴二维码', parent: '操作视频手卡撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -54, durationDays: 2, detail: '' },
+
+  { id: 'product_img', name: '亚马逊产品图制作', parent: null, module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -60, durationDays: 25, detail: '全套亚马逊产品主图和A+图制作' },
+  { id: 'img_demand', name: '图片需求撰写', parent: '亚马逊产品图制作', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -60, durationDays: 7, detail: '' },
+  { id: 'main_img_demand', name: '主图需求', parent: '图片需求撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -59, durationDays: 3, detail: '' },
+  { id: 'aplus_demand', name: 'A+图需求', parent: '图片需求撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -57, durationDays: 3, detail: '' },
+  { id: 'brand_story_demand', name: '品牌故事需求', parent: '图片需求撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -55, durationDays: 4, detail: '' },
+  { id: 'flagship_demand', name: '旗舰店装修需求', parent: '图片需求撰写', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -53, durationDays: 3, detail: '' },
+  { id: 'img_make', name: '图片制作', parent: '亚马逊产品图制作', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '设计负责人', startOffset: -50, durationDays: 16, detail: '' },
+  { id: 'main_img_make', name: '主图制作', parent: '图片制作', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '设计负责人', startOffset: -50, durationDays: 11, detail: '' },
+  { id: 'aplus_make', name: 'A+图制作', parent: '图片制作', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '设计负责人', startOffset: -50, durationDays: 11, detail: '' },
+  { id: 'brand_story_make', name: '品牌故事图制作', parent: '图片制作', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '设计负责人', startOffset: -42, durationDays: 6, detail: '' },
+  { id: 'flagship_make', name: '旗舰店装修图制作', parent: '图片制作', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '设计负责人', startOffset: -38, durationDays: 6, detail: '' },
+
+  { id: 'listing', name: '链接完善', parent: null, module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -52, durationDays: 23, detail: 'Listing所有内容上传完善' },
+  { id: 'title_write', name: '标题撰写', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -52, durationDays: 2, detail: '' },
+  { id: 'points_write', name: '五点撰写', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -52, durationDays: 2, detail: '' },
+  { id: 'title_upload', name: '标题五点上传到链接', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -37, durationDays: 1, detail: '' },
+  { id: 'main_img_upload', name: '主图上传', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -36, durationDays: 1, detail: '' },
+  { id: 'aplus_upload', name: 'A+图上传', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -36, durationDays: 1, detail: '' },
+  { id: 'manual_upload', name: '页面说明书上传', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -33, durationDays: 1, detail: '' },
+  { id: 'video_upload', name: '页面视频上传', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -33, durationDays: 1, detail: '' },
+  { id: 'brand_story_upload', name: '品牌故事图上传', parent: '链接完善', module: 'Listing与视觉中心', phase: '新品筹备期', executor: '运营负责人', startOffset: -33, durationDays: 1, detail: '' },
+
+  // ── 账号与合规 ──
+  { id: 'account', name: '账号', parent: null, module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -70, durationDays: 10, detail: '账号相关全部工作' },
+  { id: 'acc1', name: '账号1：降低佣金', parent: '账号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -70, durationDays: 3, detail: '' },
+  { id: 'acc1_buy', name: '账号购买', parent: '账号1：降低佣金', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -70, durationDays: 2, detail: '' },
+  { id: 'acc1_commission', name: '降低佣金', parent: '账号1：降低佣金', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -69, durationDays: 2, detail: '' },
+  { id: 'acc2', name: '账号2：测评对接', parent: '账号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -70, durationDays: 16, detail: '测评账号对接（种子链接）' },
+  { id: 'acc2_buy', name: '账号购买', parent: '账号2：测评对接', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -70, durationDays: 16, detail: '' },
+  { id: 'acc2_review', name: '开始测评', parent: '账号2：测评对接', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -40, durationDays: 30, detail: '' },
+  { id: 'acc3', name: '账号3：测评号', parent: '账号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -55, durationDays: 11, detail: '测评号购买与测评（至少买一个）' },
+  { id: 'acc3_buy', name: '账号购买', parent: '账号3：测评号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -55, durationDays: 11, detail: '' },
+  { id: 'acc3_review', name: '开始测评', parent: '账号3：测评号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: 10, durationDays: 92, detail: '' },
+  { id: 'acc4', name: '账号4：测评号', parent: '账号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -55, durationDays: 11, detail: '' },
+  { id: 'acc4_buy', name: '账号购买', parent: '账号4：测评号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: -55, durationDays: 11, detail: '' },
+  { id: 'acc4_review', name: '开始测评', parent: '账号4：测评号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: 11, durationDays: 92, detail: '' },
+  { id: 'acc5', name: '账号5：合并号', parent: '账号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: 40, durationDays: 10, detail: '' },
+  { id: 'acc5_buy', name: '账号购买', parent: '账号5：合并号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: 40, durationDays: 10, detail: '' },
+  { id: 'acc5_merge', name: '合并动作', parent: '账号5：合并号', module: '账号与合规', phase: '新品筹备期', executor: '运营负责人', startOffset: 51, durationDays: 1, detail: '' },
+
+  // ── 推广与广告 ──
+  { id: 'promotion', name: '推广引流', parent: null, module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -30, durationDays: 11, detail: '上架前后的推广引流工作' },
+  { id: 'offsite', name: '站外推广', parent: '推广引流', module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -10, durationDays: 6, detail: '' },
+  { id: 'kol', name: 'KOL红人视频拍摄', parent: '站外推广', module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -10, durationDays: 6, detail: '' },
+  { id: 'model_select', name: '模特筛选', parent: 'KOL红人视频拍摄', module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -10, durationDays: 6, detail: '' },
+  { id: 'kol_demand', name: '红人视频需求撰写', parent: 'KOL红人视频拍摄', module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -10, durationDays: 6, detail: '' },
+  { id: 'promo_plan', name: '推广计划', parent: '推广引流', module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -57, durationDays: 18, detail: '' },
+  { id: 'review_demand', name: '测评需求', parent: '推广计划', module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -57, durationDays: 4, detail: '' },
+  { id: 'review_order', name: '测评需求下单', parent: '推广计划', module: '推广与广告', phase: '新品筹备期', executor: '运营负责人', startOffset: -39, durationDays: 1, detail: '' },
+
+  // ── 系统与运营 ──
+  { id: 'systems', name: '系统对接与维护', parent: null, module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -65, durationDays: 14, detail: '各类运营系统的对接配置' },
+  { id: 'lingxing', name: '领星ERP', parent: '系统对接与维护', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -65, durationDays: 14, detail: '' },
+  { id: 'store_import', name: '店铺导入并输出操作SOP', parent: '领星ERP', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -65, durationDays: 1, detail: '' },
+  { id: 'role_perm', name: '角色权限划分', parent: '领星ERP', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -64, durationDays: 5, detail: '根据岗位持续优化分类' },
+  { id: 'add_member', name: '人员添加', parent: '领星ERP', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -64, durationDays: 5, detail: '在职人员均分配，待补充助理、物流、工厂端' },
+  { id: 'product_import', name: '本地产品信息导入', parent: '领星ERP', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -62, durationDays: 7, detail: '在售后产品基础导入，待补充详细产品信息' },
+  { id: 'logistics_import', name: '物流信息导入', parent: '领星ERP', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -58, durationDays: 5, detail: '' },
+  { id: 'woot', name: 'Woot系统', parent: '系统对接与维护', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -55, durationDays: 10, detail: '' },
+  { id: 'review_sys', name: '测评系统', parent: '系统对接与维护', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -50, durationDays: 10, detail: '' },
+  { id: 'kol_sys', name: '红人系统对接-蜗牛', parent: '系统对接与维护', module: '系统与运营', phase: '新品筹备期', executor: '运营负责人', startOffset: -48, durationDays: 10, detail: '' },
+
+  // ── 人员与计划 ──
+  { id: 'hire', name: '助理招聘', parent: null, module: '人员与计划', phase: '新品筹备期', executor: '运营负责人', startOffset: -57, durationDays: 11, detail: '' },
+  { id: 'hire_spec', name: '无经验小白2人/有经验1人', parent: '助理招聘', module: '人员与计划', phase: '新品筹备期', executor: '运营负责人', startOffset: -57, durationDays: 11, detail: '' },
+  { id: 'hire_write', name: '助理要求撰写', parent: '无经验小白2人/有经验1人', module: '人员与计划', phase: '新品筹备期', executor: '运营负责人', startOffset: -57, durationDays: 1, detail: '' },
+  { id: 'hire_interview', name: '预约面试时间', parent: '无经验小白2人/有经验1人', module: '人员与计划', phase: '新品筹备期', executor: '运营负责人', startOffset: -53, durationDays: 1, detail: '' },
+  { id: 'sales_plan', name: '销售计划和备货计划', parent: null, module: '人员与计划', phase: '新品筹备期', executor: '运营负责人', startOffset: -56, durationDays: 6, detail: '' },
+  { id: 'sales_write', name: '销售计划和备货计划撰写', parent: '销售计划和备货计划', module: '人员与计划', phase: '新品筹备期', executor: '运营负责人', startOffset: -56, durationDays: 3, detail: '' },
+  { id: 'sales_review', name: '销售计划和备货计划审核', parent: '销售计划和备货计划', module: '人员与计划', phase: '新品筹备期', executor: '运营负责人', startOffset: -53, durationDays: 3, detail: '' },
+];
+
+// ════════════════════════════════════════════════
+//  应用状态
+// ════════════════════════════════════════════════
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+let state = {
+  shipDate: null,
+  onShelfDate: null,
+  tasks: [],
+  activeModules: new Set(['all']),
+  executorFilter: '',
+  currentView: 'gantt',
+  zoom: 32,
+  projectInfo: { name: '', creator: '', note: '' },
+  showDoneTasks: false
+};
+
+const MODULE_COLORS = {
+  'Listing与视觉中心': '#8b5cf6',
+  '账号与合规':        '#f59e0b',
+  '供应链与物流':       '#06b6d4',
+  '推广与广告':        '#ef4444',
+  '系统与运营':        '#10b981',
+  '人员与计划':        '#6366f1',
+};
+const MODULE_CLASS = {
+  'Listing与视觉中心': 'mod-listing',
+  '账号与合规': 'mod-account',
+  '供应链与物流': 'mod-logistics',
+  '推广与广告': 'mod-promotion',
+};
+
+// ════════════════════════════════════════════════
+//  初始化
+// ════════════════════════════════════════════════
+function init() {
+  // 默认锚点：上架日 = 今天 + 30天，发货日 = 今天
+  const defaultOnShelf = new Date(TODAY);
+  defaultOnShelf.setDate(defaultOnShelf.getDate() + 30);
+  const defaultShip = new Date(TODAY);
+
+  document.getElementById('shipDate').value = fmtDate(defaultShip);
+  document.getElementById('onShelfDate').value = fmtDate(defaultOnShelf);
+
+  loadSaved();
+  setupModuleChips();
+  setupExecutorFilter();
+  recalcAll();
+
+  // 监听输入并自动保存与重新渲染
+  const projNameEl = document.getElementById('projName');
+  if (projNameEl) {
+    projNameEl.addEventListener('change', () => { saveState(); setupExecutorFilter(); renderView(); });
+  }
+  
+  ['projCreator','projNote', 'opLead', 'designLead', 'feishuWebhook'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', () => { saveState(); setupExecutorFilter(); renderView(); });
+      el.addEventListener('change', () => { saveState(); setupExecutorFilter(); renderView(); });
+    }
+  });
+
+  document.getElementById('shipDate').addEventListener('change', updateAnchorHint);
+  document.getElementById('onShelfDate').addEventListener('change', updateAnchorHint);
+  updateAnchorHint();
+}
+
+function resolveExecutor(roleStr) {
+  if (!roleStr) return '';
+  let res = roleStr;
+  const op = document.getElementById('opLead').value.trim();
+  const des = document.getElementById('designLead').value.trim();
+  if (op) {
+    res = res.replace(/运营负责人/g, op);
+    res = res.replace(/杨玲/g, op);
+  }
+  if (des) {
+    res = res.replace(/设计负责人/g, des);
+    res = res.replace(/于双霖/g, des);
+  }
+  return res;
+}
+
+function setupModuleChips() {
+  const modules = ['全部', ...Object.keys(MODULE_COLORS)];
+  const container = document.getElementById('moduleChips');
+  container.innerHTML = modules.map(m => {
+    const val = m === '全部' ? 'all' : m;
+    const active = m === '全部' ? 'active' : '';
+    return `<span class="chip ${active}" data-mod="${val}" onclick="toggleModule('${val}')">${m}</span>`;
+  }).join('');
+}
+
+function setupExecutorFilter() {
+  const executors = new Set();
+  
+  // 负责人是上面对应的运营负责人和设计负责人的实际选择名单总和
+  const opLead = document.getElementById('opLead');
+  if (opLead && opLead.value) {
+    executors.add(opLead.value);
+  }
+  
+  const designLead = document.getElementById('designLead');
+  if (designLead && designLead.value) {
+    executors.add(designLead.value);
+  }
+
+  const sel = document.getElementById('executorFilter');
+  if (!sel) return;
+  const currentVal = sel.value;
+  sel.innerHTML = '<option value="">全部负责人</option>';
+  [...executors].filter(Boolean).sort().forEach(e => {
+    const opt = document.createElement('option');
+    opt.value = e; opt.textContent = e;
+    sel.appendChild(opt);
+  });
+  
+  // 恢复之前选中的值
+  let hasVal = false;
+  Array.from(sel.options).forEach(opt => {
+    if (opt.value === currentVal) hasVal = true;
+  });
+  if (hasVal) sel.value = currentVal;
+}
+
+function toggleModule(mod) {
+  if (mod === 'all') {
+    state.activeModules = new Set(['all']);
+  } else {
+    state.activeModules.delete('all');
+    if (state.activeModules.has(mod)) {
+      state.activeModules.delete(mod);
+      if (state.activeModules.size === 0) state.activeModules.add('all');
+    } else {
+      state.activeModules.add(mod);
+    }
+  }
+  document.querySelectorAll('.chip').forEach(c => {
+    c.classList.toggle('active', state.activeModules.has(c.dataset.mod));
+  });
+  renderView();
+}
+
+// ════════════════════════════════════════════════
+//  时间推算
+// ════════════════════════════════════════════════
+function recalcAll() {
+  const shipVal = document.getElementById('shipDate').value;
+  const shelfVal = document.getElementById('onShelfDate').value;
+  if (!shipVal || !shelfVal) return;
+
+  state.shipDate = parseDate(shipVal);
+  state.onShelfDate = parseDate(shelfVal);
+  updateAnchorHint();
+
+  // 初始化或更新任务
+  if (state.tasks.length === 0) {
+    state.tasks = JSON.parse(JSON.stringify(TASK_TEMPLATE));
+  }
+
+  // 以上架日为基准计算每个任务的实际日期
+  state.tasks = state.tasks.map(t => {
+    const start = addDays(state.onShelfDate, t.startOffset);
+    const end = addDays(start, t.durationDays - 1);
+    const status = calcStatus(start, end, t.isAnchor);
+    return { ...t, calcStart: start, calcEnd: end, status: (t.status === 'todo' || t.status === 'doing' || t.status === 'done' || t.status === 'delayed') ? t.status : status };
+  });
+
+  saveState();
+  renderStats();
+  setupExecutorFilter();
+  renderView();
+}
+
+function calcStatus(start, end, isAnchor) {
+  if (isAnchor) return 'anchor';
+  // 默认全部未开始，不再根据时间自动变成已完成，需用户手动更新
+  return 'todo';
+}
+
+function updateAnchorHint() {
+  const s = document.getElementById('shipDate').value;
+  const e = document.getElementById('onShelfDate').value;
+  if (s && e) {
+    const diff = Math.round((parseDate(e) - parseDate(s)) / 86400000);
+    document.getElementById('anchorDaysHint').textContent = `发货到上架：${diff} 天`;
+  }
+}
+
+// ════════════════════════════════════════════════
+//  统计与删除功能
+// ════════════════════════════════════════════════
+function renderStats() {
+  const activeTasks = state.tasks.filter(t => !t.deleted);
+  const tasksForStats = activeTasks.filter(t => !t.id.includes('_buy') && !t.id.includes('_write') && !t.id.includes('_make') && !t.id.includes('_demand'));
+  
+  const total = activeTasks.length;
+  const done = activeTasks.filter(t => t.status === 'done').length;
+  const delayed = activeTasks.filter(t => t.status === 'delayed').length;
+  const normal = activeTasks.filter(t => t.status === 'todo' || t.status === 'doing').length;
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="num">${total}</div><div class="lbl">全部需要任务</div></div>
+    <div class="stat-card done"><div class="num" style="color:#16a34a">${done}</div><div class="lbl">已完成</div></div>
+    <div class="stat-card doing"><div class="num" style="color:#dc2626">${delayed}</div><div class="lbl">已延迟</div></div>
+    <div class="stat-card todo"><div class="num" style="color:#9ca3af">${normal}</div><div class="lbl">无异常</div></div>
+  `;
+}
+
+function quickComplete(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (task) {
+    task.status = 'done';
+    saveState();
+    renderStats();
+    renderView();
+  }
+}
+
+function changeTaskStatus(id, newStatus) {
+  const task = state.tasks.find(t => t.id === id);
+  if (task) {
+    task.status = newStatus;
+    saveState();
+    renderStats();
+    renderView();
+  }
+}
+
+function batchDeleteTasks() {
+  const checkboxes = document.querySelectorAll('.task-checkbox:checked');
+  if (checkboxes.length === 0) {
+    alert('请先勾选需要删除的任务');
+    return;
+  }
+  if (!confirm(`确定要删除选中的 ${checkboxes.length} 个任务吗？`)) return;
+  
+  checkboxes.forEach(cb => {
+    const task = state.tasks.find(t => t.id === cb.value);
+    if (task) task.deleted = true;
+  });
+  saveState();
+  renderStats();
+  setupExecutorFilter();
+  renderView();
+}
+
+function batchChangeStatus(newStatus) {
+  const checkboxes = document.querySelectorAll('.task-checkbox:checked');
+  if (checkboxes.length === 0) {
+    alert('请先勾选需要修改状态的任务');
+    return;
+  }
+  
+  const statusName = newStatus === 'done' ? '已完成' : (newStatus === 'delayed' ? '已延迟' : '无异常');
+  if (!confirm(`确定要将选中的 ${checkboxes.length} 个任务标记为“${statusName}”吗？`)) return;
+  
+  checkboxes.forEach(cb => {
+    const task = state.tasks.find(t => t.id === cb.value);
+    // 锚点任务状态不能随意改
+    if (task && !task.isAnchor) task.status = newStatus;
+  });
+  saveState();
+  renderStats();
+  renderView();
+}
+
+function updateTaskDate(id, field, value) {
+  if (!value) return;
+  const task = state.tasks.find(t => t.id === id);
+  if (!task || task.isAnchor) return;
+  
+  const newDate = parseDate(value);
+  if (field === 'start') {
+    task.calcStart = newDate;
+    if (task.calcStart > task.calcEnd) task.calcEnd = task.calcStart;
+  } else {
+    task.calcEnd = newDate;
+    if (task.calcEnd < task.calcStart) task.calcStart = task.calcEnd;
+  }
+  
+  // 反向计算 offset 和 duration，让它自动契合系统基于“上架日”的锚点逻辑
+  task.startOffset = Math.round((task.calcStart - state.onShelfDate) / 86400000);
+  task.durationDays = Math.round((task.calcEnd - task.calcStart) / 86400000) + 1;
+  
+  saveState();
+  recalcAll();
+}
+
+function addNewTask() {
+  document.getElementById('modalBadge').innerHTML = `<span style="font-size:12px;padding:2px 10px;border-radius:12px;background:#e5e7eb;color:#374151;font-weight:600;">新增</span>`;
+  document.getElementById('modalTitle').textContent = "手动添加新任务";
+  
+  const modules = Object.keys(MODULE_COLORS);
+  const modOptions = modules.map(m => `<option value="${m}">${m}</option>`).join('');
+  
+  document.getElementById('modalBody').innerHTML = `
+    <div class="edit-section" style="margin-top: 0; background: none; border: none; padding: 0;">
+      <div class="edit-grid">
+        <div class="edit-field" style="grid-column: span 2;">
+          <label>任务名称</label>
+          <input type="text" id="newTaskName" placeholder="输入任务名称" />
+        </div>
+        <div class="edit-field" style="grid-column: span 2;">
+          <label>所属模块</label>
+          <select id="newTaskModule">
+            ${modOptions}
+            <option value="其他板块">其他板块</option>
+          </select>
+        </div>
+        <div class="edit-field">
+          <label>负责人 (可填写角色变量或具体姓名)</label>
+          <input type="text" id="newTaskExecutor" placeholder="如：运营负责人" />
+        </div>
+        <div class="edit-field">
+          <label>实际进度 (状态)</label>
+          <select id="newTaskStatus">
+            <option value="todo">🟢 无异常</option>
+            <option value="delayed">🔴 已延迟</option>
+            <option value="done">✅ 已完成</option>
+          </select>
+        </div>
+        <div class="edit-field">
+          <label>开始偏移（相对上架日，负=前）</label>
+          <input type="number" id="newTaskOffset" value="0" />
+        </div>
+        <div class="edit-field">
+          <label>持续天数</label>
+          <input type="number" id="newTaskDuration" value="1" min="1" />
+        </div>
+      </div>
+      <button class="btn-save" onclick="confirmAddNewTask()" style="margin-top: 16px;">确认添加</button>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => {
+    const el = document.getElementById('newTaskName');
+    if (el) el.focus();
+  }, 100);
+}
+
+function confirmAddNewTask() {
+  const name = document.getElementById('newTaskName').value.trim();
+  if (!name) { alert("任务名称不能为空"); return; }
+  
+  const newId = 'custom_' + Date.now();
+  const newTask = {
+    id: newId,
+    name: name,
+    module: document.getElementById('newTaskModule').value,
+    executor: document.getElementById('newTaskExecutor').value,
+    status: document.getElementById('newTaskStatus').value,
+    durationDays: parseInt(document.getElementById('newTaskDuration').value) || 1,
+    startOffset: parseInt(document.getElementById('newTaskOffset').value) || 0,
+    deleted: false
+  };
+  
+  state.tasks.push(newTask);
+  saveState();
+  recalcAll();
+  closeModalDirect();
+}
+
+function deleteTask(id) {
+  if (!confirm('确定要删除此冗余任务吗？（如需找回，可在左下方点击“恢复已删除的冗余任务”）')) return;
+  
+  const task = state.tasks.find(t => t.id === id);
+  if (task) {
+    task.deleted = true;
+    saveState();
+    closeModalDirect();
+    renderStats();
+    setupExecutorFilter();
+    renderView();
+  }
+}
+
+function restoreDeleted() {
+  let restoredCount = 0;
+  state.tasks.forEach(t => {
+    if (t.deleted) {
+      t.deleted = false;
+      restoredCount++;
+    }
+  });
+  if (restoredCount > 0) {
+    saveState();
+    renderStats();
+    setupExecutorFilter();
+    renderView();
+    alert(`成功恢复了 ${restoredCount} 个任务！`);
+  } else {
+    alert('当前没有被删除的任务。');
+  }
+}
+
+function resetAllStatus() {
+  if (!confirm('确定要将所有任务状态重置为“未开始”吗？（已自动设置完成的将全部清空）')) return;
+  state.tasks.forEach(t => {
+    if (!t.isAnchor) t.status = 'todo';
+  });
+  saveState();
+  renderStats();
+  renderView();
+}
+
+// ════════════════════════════════════════════════
+//  视图切换
+// ════════════════════════════════════════════════
+function setZoom(val) {
+  state.zoom = val;
+  document.getElementById('btnZoom32').classList.toggle('active', val===32);
+  document.getElementById('btnZoom16').classList.toggle('active', val===16);
+  document.getElementById('btnZoom8').classList.toggle('active', val===8);
+  renderView();
+}
+
+function switchView(v) {
+  state.currentView = v;
+  document.getElementById('btnGantt').classList.toggle('active', v === 'gantt');
+  document.getElementById('btnCard').classList.toggle('active', v === 'card');
+  renderView();
+}
+
+function toggleShowDone(show) {
+  state.showDoneTasks = show;
+  renderView();
+}
+
+function renderView() {
+  if (state.currentView === 'gantt') renderGantt();
+  else renderCards();
+}
+
+function filteredTasks() {
+  return state.tasks.filter(t => {
+    if (t.deleted) return false;
+    if (!state.showDoneTasks && t.status === 'done') return false;
+    const modOk = state.activeModules.has('all') || state.activeModules.has(t.module);
+    const resolvedEx = resolveExecutor(t.executor);
+    const exOk = !state.executorFilter || (resolvedEx && resolvedEx.includes(state.executorFilter));
+    return modOk && exOk;
+  });
+}
+
+// ════════════════════════════════════════════════
+//  甘特图渲染
+// ════════════════════════════════════════════════
+function renderGantt() {
+  const tasks = filteredTasks();
+  if (!tasks.length || !state.onShelfDate) {
+    document.getElementById('viewContainer').innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;">所选条件下暂无任务</div>';
+    return;
+  }
+
+  let minDate = new Date(Math.min(...tasks.map(t => t.calcStart)));
+  let maxDate = new Date(Math.max(...tasks.map(t => t.calcEnd)));
+  minDate = addDays(minDate, -5);
+  maxDate = addDays(maxDate, 10);
+
+  const days = Math.round((maxDate - minDate) / 86400000) + 1;
+  const dates = Array.from({length: days}, (_, i) => addDays(minDate, i));
+
+  // 正确且强壮的按月分组逻辑
+  const months = [];
+  let curMonthStr = null, curMonthLabel = '', curCount = 0;
+  dates.forEach(d => {
+    const m = d.getFullYear() + '-' + (d.getMonth() + 1);
+    if (m !== curMonthStr) {
+      if (curMonthStr) months.push({ label: curMonthLabel, count: curCount });
+      curMonthStr = m;
+      curMonthLabel = formatMonth(d);
+      curCount = 1;
+    } else {
+      curCount++;
+    }
+  });
+  if (curMonthStr) months.push({ label: curMonthLabel, count: curCount });
+
+  const dayWidth = state.zoom;
+
+  let html = `<div class="gantt-container"><table class="gantt-table">
+    <thead class="gantt-header">
+      <tr class="month-row">
+        <th class="task-col" rowspan="2">任务名称</th>
+        <th class="executor-col" rowspan="2">负责人</th>
+        <th class="date-col" rowspan="2">时间区间</th>
+        ${months.map(m => `<th colspan="${m.count}">${m.label}</th>`).join('')}
+      </tr>
+      <tr class="day-row">
+        ${dates.map(d => {
+          const isMonthStart = d.getDate() === 1;
+          const isToday = d.getTime() === TODAY.getTime();
+          const isWeekend = d.getDay() === 0 || d.getDay() === 6;
+          const isAnchor = d.getTime() === state.onShelfDate.getTime();
+          let bg = isAnchor ? 'background:#fef3c7;color:#d97706;' : (isToday ? 'background:#dbeafe;color:#2563eb;' : (isWeekend ? 'color:#9ca3af;' : ''));
+          let cls = `day-col ${isMonthStart ? 'month-start' : ''}`;
+          return `<th class="${cls}" style="width:${dayWidth}px;min-width:${dayWidth}px;max-width:${dayWidth}px;${bg}">${dayWidth >= 16 ? d.getDate() : ''}</th>`;
+        }).join('')}
+      </tr>
+    </thead>
+    <tbody>`;
+
+  const moduleGroups = {};
+  tasks.forEach(t => {
+    const m = t.module || '其他';
+    if (!moduleGroups[m]) moduleGroups[m] = [];
+    moduleGroups[m].push(t);
+  });
+
+  Object.entries(moduleGroups).forEach(([mod, modTasks]) => {
+    const color = MODULE_COLORS[mod] || '#6b7280';
+    html += `<tr class="gantt-row group-row">
+      <td class="task-col" style="padding-left:12px;">
+        <span style="display:inline-flex;align-items:center;gap:8px;">
+          <span style="width:10px;height:10px;border-radius:3px;background:${color};flex-shrink:0;"></span>
+          <span class="task-name" style="color:${color};">${mod}</span>
+        </span>
+      </td>
+      <td class="executor-col"></td>
+      <td class="date-col"></td>
+      ${dates.map(d => {
+        const isMonthStart = d.getDate() === 1;
+        const isToday = d.getTime() === TODAY.getTime();
+        const isAnchor = d.getTime() === state.onShelfDate.getTime();
+        let bg = isAnchor ? 'background:#fef9c3;' : (isToday ? 'background:#eff6ff;' : '');
+        return `<td class="day-cell ${isMonthStart ? 'month-start' : ''}" style="${bg} width:${dayWidth}px;min-width:${dayWidth}px;max-width:${dayWidth}px;"></td>`;
+      }).join('')}
+    </tr>`;
+
+    const sorted = sortByHierarchy(modTasks);
+    sorted.forEach(task => {
+      const depth = getDepth(task, modTasks);
+      const barClass = task.isAnchor ? 'anchor-bar' : `status-${task.status}`;
+
+      const startIdx = Math.max(0, Math.round((task.calcStart - minDate) / 86400000));
+      const endIdx = Math.min(days-1, Math.round((task.calcEnd - minDate) / 86400000));
+      
+      const barLeft = 2;
+      const barWidth = Math.max(4, (endIdx - startIdx + 1) * dayWidth - 4);
+
+      const resolvedEx = resolveExecutor(task.executor);
+      const executors = resolvedEx ? resolvedEx.split(',').map(e => e.trim()) : [];
+      const avatarHtml = executors.slice(0,2).map(e => `<span class="avatar" title="${e}">${e[0]}</span>`).join('');
+
+      html += `<tr class="gantt-row ${task.isAnchor ? 'highlight' : ''}" onclick="showDetail('${task.id}')">
+        <td class="task-col">
+          <div class="task-indent">
+            <span class="task-indent-pad" style="width:${depth*14+8}px;"></span>
+            <input type="checkbox" class="task-checkbox" value="${task.id}" onclick="event.stopPropagation()" style="cursor:pointer; width:14px; height:14px; margin-right:4px;">
+            ${!task.isAnchor ? `
+            <select onclick="event.stopPropagation()" onchange="changeTaskStatus('${task.id}', this.value)" style="border:1px solid #e5e7eb; border-radius:4px; font-size:11px; margin-right:4px; padding:1px; outline:none; background:#fff; cursor:pointer;">
+              <option value="todo" ${task.status==='todo'?'selected':''}>🟢 无异常</option>
+              <option value="delayed" ${task.status==='delayed'?'selected':''}>🔴 已延迟</option>
+              <option value="done" ${task.status==='done'?'selected':''}>✅ 已完成</option>
+            </select>
+            ` : ''}
+            <span class="task-dot" style="background:${task.isAnchor ? '#f59e0b' : (color + 'aa')};"></span>
+            <span class="task-name" title="${task.name}">${task.name}</span>
+            ${task.isAnchor ? '<span style="font-size:10px;background:#fef3c7;color:#d97706;padding:1px 4px;border-radius:3px;margin-left:4px;flex-shrink:0;">锚点</span>' : ''}
+          </div>
+        </td>
+        <td class="executor-col" title="${resolvedEx}">
+          <div style="display:flex;gap:2px;flex-wrap:wrap;align-items:center;">${avatarHtml} <span style="font-size:11px; margin-left:2px;">${executors.length > 0 ? executors[0] : ''}</span></div>
+        </td>
+        <td class="date-col" onclick="event.stopPropagation()">
+          ${task.isAnchor ? 
+            `<div style="font-size:10px;color:#d97706;white-space:normal;line-height:1.2;text-align:center;padding-top:4px;">由左侧锚点控制</div>` :
+            `<input type="date" class="quick-date" style="margin-bottom:2px;" value="${fmtDate(task.calcStart)}" onchange="updateTaskDate('${task.id}', 'start', this.value)" title="修改开始日期">
+             <input type="date" class="quick-date" value="${fmtDate(task.calcEnd)}" onchange="updateTaskDate('${task.id}', 'end', this.value)" title="修改截止日期">`
+          }
+        </td>
+        ${dates.map((d, i) => {
+          const isMonthStart = d.getDate() === 1;
+          const isToday = d.getTime() === TODAY.getTime();
+          const isAnchor = d.getTime() === state.onShelfDate.getTime();
+          let bg = isAnchor ? 'background:#fef9c3;' : (isToday ? 'background:#eff6ff;' : ((d.getDay()===0||d.getDay()===6)?'background:#fafafa;':''));
+          let cls = `day-cell ${isMonthStart ? 'month-start' : ''}`;
+          
+          if (i === startIdx) {
+            return `<td class="${cls}" style="${bg} width:${dayWidth}px;min-width:${dayWidth}px;max-width:${dayWidth}px;">
+              <div class="gantt-bar ${barClass}" style="left:${barLeft}px;width:${barWidth}px;z-index:2;" title="${task.name}&#10;时间：${fmtDateShort(task.calcStart)} - ${fmtDateShort(task.calcEnd)}">
+                <span class="bar-label">${barWidth > 40 ? task.name : ''}</span>
+              </div>
+            </td>`;
+          } else if (i > startIdx && i <= endIdx) {
+            return `<td class="${cls}" style="${bg} width:${dayWidth}px;min-width:${dayWidth}px;max-width:${dayWidth}px;"></td>`;
+          }
+          return `<td class="${cls}" style="${bg} width:${dayWidth}px;min-width:${dayWidth}px;max-width:${dayWidth}px;"></td>`;
+        }).join('')}
+      </tr>`;
+    });
+  });
+
+  html += '</tbody></table></div>';
+  document.getElementById('viewContainer').innerHTML = html;
+
+  setTimeout(() => {
+    const todayIdx = Math.round((TODAY - minDate) / 86400000);
+    const container = document.querySelector('.gantt-container');
+    if (container && todayIdx > 0) {
+      container.scrollLeft = Math.max(0, todayIdx * dayWidth - container.clientWidth / 2 + 330);
+    }
+  }, 100);
+}
+function sortByHierarchy(tasks) {
+  const result = [];
+  const taskMap = {};
+  tasks.forEach(t => taskMap[t.name] = t);
+
+  function addTask(task, visited = new Set()) {
+    if (visited.has(task.id)) return;
+    visited.add(task.id);
+    result.push(task);
+    tasks.filter(t => t.parent === task.name).forEach(child => addTask(child, visited));
+  }
+
+  tasks.filter(t => !t.parent || !tasks.some(p => p.name === t.parent)).forEach(t => addTask(t));
+  tasks.forEach(t => { if (!result.includes(t)) result.push(t); });
+  return result;
+}
+
+function getDepth(task, allTasks) {
+  let depth = 0, cur = task;
+  while (cur.parent) {
+    const parent = allTasks.find(t => t.name === cur.parent);
+    if (!parent) break;
+    depth++; cur = parent;
+  }
+  return depth;
+}
+
+// ════════════════════════════════════════════════
+//  卡片视图
+// ════════════════════════════════════════════════
+function renderCards() {
+  const tasks = filteredTasks();
+  if (!tasks.length) {
+    document.getElementById('viewContainer').innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;">所选条件下暂无任务</div>';
+    return;
+  }
+  
+  // 按模块分组
+  const moduleGroups = {};
+  tasks.forEach(t => {
+    const m = t.module || '未分类任务';
+    if (!moduleGroups[m]) moduleGroups[m] = [];
+    moduleGroups[m].push(t);
+  });
+  
+  let html = '<div class="card-view">';
+  
+  // 遍历每个模块渲染
+  Object.entries(moduleGroups).forEach(([mod, modTasks]) => {
+    const modColor = MODULE_COLORS[mod] || '#6b7280';
+    
+    html += `
+      <div class="card-module-section">
+        <div class="card-module-header">
+          <span style="width:12px;height:12px;border-radius:3px;background:${modColor};"></span>
+          <div class="card-module-title">${mod}</div>
+          <div class="card-module-count">${modTasks.length} 个任务</div>
+        </div>
+        <div class="card-grid">
+    `;
+    
+    // 渲染卡片
+    sortByHierarchy(modTasks).forEach(t => {
+      // 预警逻辑计算
+      let warningHtml = '';
+      const todayTime = TODAY.getTime();
+      const endTime = t.calcEnd.getTime();
+      const startTime = t.calcStart.getTime();
+      const daysToStart = Math.ceil((startTime - todayTime) / 86400000);
+      
+      let statusClass = `is-${t.status}`;
+      if (t.isAnchor) statusClass = 'is-anchor';
+      
+      if (t.status !== 'done' && !t.isAnchor) {
+        if (t.status === 'delayed') {
+           // 手动标记为已延迟
+           warningHtml = '<span class="tc-warning-badge badge-red">实际已延迟</span>';
+        } else if (todayTime > endTime) {
+          // 🔴 延期
+          warningHtml = '<span class="tc-warning-badge badge-red">逾期延误</span>';
+        } else if (todayTime >= startTime && todayTime <= endTime) {
+          // 🔵 进行中
+          warningHtml = '<span class="tc-warning-badge badge-blue">推进中</span>';
+        } else if (daysToStart > 0 && daysToStart <= 3) {
+          // 🟡 即将开始 (提前3天)
+          warningHtml = `<span class="tc-warning-badge badge-yellow">${daysToStart}天后开始</span>`;
+        }
+      }
+      
+      const resolvedEx = resolveExecutor(t.executor);
+      const executors = resolvedEx ? resolvedEx.split(',').map(e => e.trim()).filter(Boolean) : [];
+      
+      html += `
+        <div class="task-card ${statusClass}" onclick="showDetail('${t.id}')">
+          <div class="tc-status-bar"></div>
+          ${warningHtml}
+          
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+            <div class="tc-title" style="flex:1; margin-right:10px; margin-bottom:0;">${t.name}</div>
+            <div style="display:flex; gap:6px; z-index:2; position:relative; align-items:center;">
+              ${!t.isAnchor ? `
+              <select onclick="event.stopPropagation()" onchange="changeTaskStatus('${t.id}', this.value)" style="border:1px solid #e5e7eb; border-radius:4px; font-size:11px; padding:2px; outline:none; background:#fff; cursor:pointer;">
+                <option value="todo" ${t.status==='todo'?'selected':''}>🟢 无异常</option>
+                <option value="delayed" ${t.status==='delayed'?'selected':''}>🔴 已延迟</option>
+                <option value="done" ${t.status==='done'?'selected':''}>✅ 已完成</option>
+              </select>
+              ` : ''}
+              <input type="checkbox" class="task-checkbox" value="${t.id}" onclick="event.stopPropagation()" style="cursor:pointer; width:16px; height:16px;">
+            </div>
+          </div>
+          
+          ${t.parent ? `<div class="tc-row"><span class="tc-icon">↖</span><span>从属: ${t.parent}</span></div>` : ''}
+          <div class="tc-row"><span class="tc-icon">⏱</span><span>持续: ${t.durationDays}天</span></div>
+          
+          <div class="tc-footer" onclick="event.stopPropagation()">
+            <div style="display:flex; flex-direction:column; gap:4px;">
+              ${t.isAnchor ? 
+                `<span class="tc-date-range" style="align-self:flex-start;">${fmtDateShort(t.calcStart)} - ${fmtDateShort(t.calcEnd)} (锚点)</span>` :
+                `<div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:11px; color:#9ca3af; font-weight:600;">起</span>
+                  <input type="date" class="quick-date" style="width:104px;" value="${fmtDate(t.calcStart)}" onchange="updateTaskDate('${t.id}', 'start', this.value)">
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <span style="font-size:11px; color:#9ca3af; font-weight:600;">止</span>
+                  <input type="date" class="quick-date" style="width:104px;" value="${fmtDate(t.calcEnd)}" onchange="updateTaskDate('${t.id}', 'end', this.value)">
+                </div>`
+              }
+            </div>
+            
+            <div style="display:flex; align-items:center;">
+              <span style="font-size:11px;color:#94a3b8;">${executors.length > 0 ? executors[0] : '无'}</span>
+              <div class="avatar-group">
+                ${executors.slice(0,3).map(e=>`<span class="avatar" title="${e}">${e[0]}</span>`).join('')}
+                ${executors.length > 3 ? `<span class="avatar" style="font-size:9px;">+${executors.length-3}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    
+    html += `</div></div>`; // 关闭 grid 和 section
+  });
+  
+  html += '</div>'; // 关闭 card-view
+  document.getElementById('viewContainer').innerHTML = html;
+}
+
+// ════════════════════════════════════════════════
+//  详情弹窗
+// ════════════════════════════════════════════════
+function showDetail(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+
+  const color = MODULE_COLORS[task.module] || '#6b7280';
+  const statusLabel = { done:'✅ 已完成', delayed:'🔴 已延迟', todo:'🟢 无异常', doing:'🟢 无异常', anchor:'⚓ 锚点' }[task.status] || '🟢 无异常';
+  const statusClass = task.isAnchor ? 'status-doing' : `status-${task.status}`;
+
+  // 计算相对锚点信息
+  const daysToShelf = Math.round((task.calcStart - state.onShelfDate) / 86400000);
+  const relHint = daysToShelf < 0
+    ? `上架前 ${Math.abs(daysToShelf)} 天开始`
+    : daysToShelf === 0 ? '上架当天开始'
+    : `上架后 ${daysToShelf} 天开始`;
+
+  const resolvedEx = resolveExecutor(task.executor);
+
+  document.getElementById('modalBadge').innerHTML = `<span style="font-size:12px;padding:2px 10px;border-radius:12px;background:${color}22;color:${color};font-weight:600;">${task.module || '其他'}</span>`;
+  document.getElementById('modalTitle').textContent = task.name;
+  
+  document.getElementById('modalBody').innerHTML = `
+    <div class="detail-row"><div class="label">状态</div><div class="value"><span class="status-badge ${statusClass}">${statusLabel}</span></div></div>
+    <div class="detail-row"><div class="label">开始时间</div><div class="value">${fmtDate(task.calcStart)}</div></div>
+    <div class="detail-row"><div class="label">截止时间</div><div class="value">${fmtDate(task.calcEnd)}</div></div>
+    <div class="detail-row"><div class="label">持续时间</div><div class="value">${task.durationDays} 天</div></div>
+    <div class="detail-row"><div class="label">负责人</div><div class="value">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${(resolvedEx||'').split(',').filter(Boolean).map(e=>`<span class="avatar" style="width:28px;height:28px;font-size:12px;">${e.trim()[0]}</span><span style="font-size:13px;">${e.trim()}</span>`).join('')}
+      </div>
+    </div></div>
+    ${task.parent ? `<div class="detail-row"><div class="label">父任务</div><div class="value">${task.parent}</div></div>` : ''}
+    ${task.detail ? `<div class="detail-row"><div class="label">详情</div><div class="value" style="color:#6b7280;">${task.detail}</div></div>` : ''}
+
+    <div class="timeline-hint">
+      <strong>⏱ 时间倒推说明</strong><br>
+      基于上架日 <strong>${fmtDate(state.onShelfDate)}</strong>，本任务 <strong>${relHint}</strong>，
+      最晚需在 <strong>${fmtDate(task.calcEnd)}</strong> 前完成。
+    </div>
+
+    <div class="edit-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h4 style="margin:0;">调整任务设置</h4>
+        <button class="btn-delete" onclick="deleteTask('${id}')">🗑️ 删除此冗余任务</button>
+      </div>
+      <div class="edit-grid">
+        <div class="edit-field">
+          <label>开始偏移（相对上架日，负=前）</label>
+          <input type="number" id="editOffset" value="${task.startOffset}" />
+        </div>
+        <div class="edit-field">
+          <label>持续天数</label>
+          <input type="number" id="editDuration" value="${task.durationDays}" min="1" />
+        </div>
+        <div class="edit-field">
+          <label>负责人 (可填写角色变量或具体姓名)</label>
+          <input type="text" id="editExecutor" value="${task.executor || ''}" placeholder="如：运营负责人" />
+          <div style="font-size:10px;color:#9ca3af;margin-top:2px;">当前解析为：${resolvedEx || '空'}</div>
+        </div>
+        <div class="edit-field">
+          <label>实际进度 (状态)</label>
+          <select id="editStatus">
+            <option value="todo" ${task.status==='todo'?'selected':''}>🟢 无异常</option>
+            <option value="delayed" ${task.status==='delayed'?'selected':''}>🔴 已延迟</option>
+            <option value="done" ${task.status==='done'?'selected':''}>✅ 已完成</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-save" onclick="saveTaskEdit('${id}')">保存修改</button>
+    </div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function saveTaskEdit(id) {
+  const taskIdx = state.tasks.findIndex(t => t.id === id);
+  if (taskIdx < 0) return;
+
+  const offset = parseInt(document.getElementById('editOffset').value);
+  const duration = parseInt(document.getElementById('editDuration').value);
+  const executor = document.getElementById('editExecutor').value;
+  const status = document.getElementById('editStatus').value;
+
+  const task = state.tasks[taskIdx];
+  task.startOffset = offset;
+  task.durationDays = duration;
+  task.executor = executor;
+  task.status = status;
+  task.calcStart = addDays(state.onShelfDate, offset);
+  task.calcEnd = addDays(task.calcStart, duration - 1);
+
+  saveState();
+  closeModalDirect();
+  renderStats();
+  setupExecutorFilter();
+  renderView();
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ════════════════════════════════════════════════
+//  持久化
+// ════════════════════════════════════════════════
+function saveState() {
+  const data = {
+    shipDate: document.getElementById('shipDate').value,
+    onShelfDate: document.getElementById('onShelfDate').value,
+    projName: document.getElementById('projName').value,
+    projCreator: document.getElementById('projCreator').value,
+    opLead: document.getElementById('opLead').value,
+    designLead: document.getElementById('designLead').value,
+    projNote: document.getElementById('projNote').value,
+    taskOverrides: state.tasks.map(t => ({ 
+      id: t.id, 
+      startOffset: t.startOffset, 
+      durationDays: t.durationDays, 
+      executor: t.executor, 
+      status: t.status,
+      deleted: t.deleted
+    }))
+  };
+  localStorage.setItem('amazon_timeline_v1', JSON.stringify(data));
+
+  // 更新header项目名
+  const pname = document.getElementById('projName').value;
+  document.getElementById('headerProject').textContent = pname ? `· ${pname}` : '';
+}
+
+function loadSaved() { /* 已废弃 */ }
+
+// ════════════════════════════════════════════════
+//  工具函数
+// ════════════════════════════════════════════════
+function parseDate(s) {
+  const [y,m,d] = s.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  dt.setHours(0,0,0,0);
+  return dt;
+}
+function addDays(d, n) {
+  const r = new Date(d);
+  r.setDate(r.getDate() + n);
+  return r;
+}
+function fmtDate(d) {
+  if (!d) return '';
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function fmtDateShort(d) {
+  if (!d) return '';
+  return (d.getMonth()+1) + '/' + d.getDate();
+}
+function formatMonth(d) {
+  return d.getFullYear() + '年' + (d.getMonth()+1) + '月';
+}
+
+// ════════════════════════════════════════════════
+//  保存、导出Excel与飞书推送
+// ════════════════════════════════════════════════
+// ════════════════════════════════════════════════
+//  云端(本地API)持久化与飞书Webhook设置
+// ════════════════════════════════════════════════
+let currentProjectName = '';
+let allProjectsData = [];
+let initialLoadDone = false;
+
+async function fetchProjectList() {
+  try {
+    const res = await fetch('/api/projects?detailed=1');
+    let projects = await res.json();
+    
+    // 兼容旧版字符串数组
+    if (projects.length > 0 && typeof projects[0] === 'string') {
+      projects = projects.map(p => ({name: p, opLead: ''}));
+    }
+    
+    // --- 迁移历史 localStorage 数据 ---
+    if (projects.length === 0) {
+      const oldRaw = localStorage.getItem('amazon_timeline_v1');
+      if (oldRaw) {
+        try {
+          const oldData = JSON.parse(oldRaw);
+          const migrateName = oldData.projName || '历史数据备份';
+          oldData.projName = migrateName;
+          await fetch(`/api/projects/${migrateName}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(oldData)
+          });
+          projects.push({name: migrateName, opLead: oldData.opLead || ''});
+          localStorage.removeItem('amazon_timeline_v1');
+        } catch(e) {}
+      }
+    }
+    // ---------------------------------
+
+    allProjectsData = projects;
+    
+    if (!currentProjectName && projects.length > 0) {
+      currentProjectName = projects[0].name;
+    }
+    
+    renderProjectSelector(initialLoadDone ? false : true);
+    initialLoadDone = true;
+  } catch(e) { console.error('获取项目列表失败', e); }
+}
+
+function filterProjects() {
+    renderProjectSelector(true);
+}
+
+function renderProjectSelector(triggerChange = false) {
+    const opFilter = document.getElementById('globalOpFilter') ? document.getElementById('globalOpFilter').value : '';
+    const sel = document.getElementById('projectSelector');
+    
+    const filtered = opFilter ? allProjectsData.filter(p => p.opLead === opFilter) : allProjectsData;
+    
+    sel.innerHTML = '<option value="">+ 创建全新型号</option>';
+    filtered.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.name; opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+    
+    if (currentProjectName && filtered.some(p => p.name === currentProjectName)) {
+        sel.value = currentProjectName;
+        if (triggerChange) switchProject();
+    } else if (filtered.length > 0 && opFilter) {
+        sel.value = filtered[0].name;
+        switchProject();
+    } else if (filtered.length === 0 && opFilter) {
+        sel.value = '';
+        switchProject();
+    } else {
+        sel.value = currentProjectName || '';
+        if (triggerChange) switchProject();
+    }
+}
+
+async function switchProject() {
+  const name = document.getElementById('projectSelector').value;
+  if (!name) {
+    // 新建态
+    currentProjectName = '';
+    document.getElementById('projName').value = '';
+    state.tasks = JSON.parse(JSON.stringify(TASK_TEMPLATE));
+    document.getElementById('feishuWebhook').value = '';
+    recalcAll();
+    return;
+  }
+  
+  try {
+    const res = await fetch(`/api/projects/${name}`);
+    if (res.ok) {
+      const data = await res.json();
+      currentProjectName = name;
+      applyStateFromData(data);
+    }
+  } catch(e) { console.error('加载项目失败', e); }
+}
+
+function applyStateFromData(data) {
+  if (data.shipDate) document.getElementById('shipDate').value = data.shipDate;
+  if (data.onShelfDate) document.getElementById('onShelfDate').value = data.onShelfDate;
+  if (data.projName) document.getElementById('projName').value = data.projName;
+  if (data.projCreator) document.getElementById('projCreator').value = data.projCreator;
+  if (data.opLead) document.getElementById('opLead').value = data.opLead;
+  if (data.designLead) document.getElementById('designLead').value = data.designLead;
+  if (data.projNote) document.getElementById('projNote').value = data.projNote;
+  if (data.projName) document.getElementById('headerProject').textContent = `· ${data.projName}`;
+  document.getElementById('feishuWebhook').value = data.feishuWebhook || data.feWebhook || '';
+  
+  state.tasks = JSON.parse(JSON.stringify(TASK_TEMPLATE));
+  if (data.taskOverrides) {
+    data.taskOverrides.forEach(o => {
+      const t = state.tasks.find(x => x.id === o.id);
+      if (t) { 
+        t.startOffset = o.startOffset; 
+        t.durationDays = o.durationDays; 
+        t.executor = o.executor; 
+        if(o.status) t.status = o.status;
+        if(o.deleted) t.deleted = o.deleted;
+      }
+    });
+  }
+  recalcAll();
+}
+
+async function saveState() {
+  const pname = document.getElementById('projName').value.trim();
+  if (!pname) return; // 没有名字不保存
+  
+  // 开放修改型号能力：如果检测到名字变了，询问是否为重命名
+  if (currentProjectName && pname !== currentProjectName) {
+    if (confirm(`型号名称已从【${currentProjectName}】修改为【${pname}】\n\n点击【确定】重命名当前型号\n点击【取消】将作为全新型号另存为`)) {
+       await fetch(`/api/projects/${currentProjectName}`, { method: 'DELETE' });
+    }
+  }
+  
+  document.getElementById('headerProject').textContent = `· ${pname}`;
+  
+  const data = {
+    shipDate: document.getElementById('shipDate').value,
+    onShelfDate: document.getElementById('onShelfDate').value,
+    projName: pname,
+    projCreator: document.getElementById('projCreator').value,
+    opLead: document.getElementById('opLead').value,
+    designLead: document.getElementById('designLead').value,
+    projNote: document.getElementById('projNote').value,
+    feishuWebhook: document.getElementById('feishuWebhook').value.trim(),
+    taskOverrides: state.tasks.map(t => ({ 
+      id: t.id, startOffset: t.startOffset, durationDays: t.durationDays, 
+      executor: t.executor, status: t.status, deleted: t.deleted
+    }))
+  };
+  
+  try {
+    await fetch(`/api/projects/${pname}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    
+    const oldPObj = allProjectsData.find(p => p.name === currentProjectName);
+    const newOpLead = document.getElementById('opLead').value;
+
+    // 如果是新建、重命名，或者更改了运营负责人，刷新列表
+    if (pname !== currentProjectName || (oldPObj && oldPObj.opLead !== newOpLead)) {
+      currentProjectName = pname;
+      await fetchProjectList();
+    }
+  } catch(e) { console.error('保存失败', e); }
+}
+
+async function deleteCurrentProject() {
+  if (!currentProjectName) return;
+
+  if (!confirm(`确定要彻底删除型号 ${currentProjectName} 吗？此操作无法恢复！`)) return;
+  
+  try {
+    const res = await fetch(`/api/projects/${currentProjectName}`, { method: 'DELETE' });
+    if (res.ok) {
+      alert('✅ 已成功删除该型号');
+      currentProjectName = '';
+      document.getElementById('projName').value = '';
+      state.tasks = JSON.parse(JSON.stringify(TASK_TEMPLATE));
+      await fetchProjectList();
+    } else {
+      alert('⚠️ 删除失败');
+    }
+  } catch(e) {
+    console.error('删除失败', e);
+  }
+}
+
+async function saveAndPush() {
+  const projName = document.getElementById('projName').value.trim();
+  if (!projName) { alert("⚠️ 请先填写「所属项目 / 型号」！"); return; }
+
+  const webhookVal = document.getElementById('feishuWebhook').value.trim();
+  if (!webhookVal) {
+    alert("⚠️ 请先在左边配置栏中填写【🤖 飞书机器人配置 (Webhook)】！否则无法进行推送。");
+    return;
+  }
+
+  await saveState(); // 等待保存完成
+  exportExcel(projName);
+
+  try {
+    // 触发真实时间的及时推送
+    const res = await fetch(`/api/push/${projName}`, { method: 'POST' });
+    const ret = await res.json();
+    if (res.ok) {
+      alert("✅ 已保存！并且已根据【今天实际日期】向该型号专属飞书群发送了最新卡片！");
+    } else {
+      alert("⚠️ 推送失败: " + ret.msg);
+    }
+  } catch(e) {
+    alert("⚠️ 推送请求出错");
+  }
+}
+
+function exportExcel(projName) {
+  if (typeof XLSX === 'undefined') { alert('表格库加载中，请稍后'); return; }
+  const exportTasks = state.tasks.filter(t => !t.deleted).map(t => ({
+    "所属模块": t.module || '', "任务名称": t.name, "负责人": resolveExecutor(t.executor) || '',
+    "状态": {todo: '未开始', doing: '进行中', done: '已完成', anchor: '锚点'}[t.status] || t.status,
+    "开始时间": fmtDate(t.calcStart), "截止时间": fmtDate(t.calcEnd), "持续时间": t.durationDays + '天',
+    "父级任务": t.parent || '', "说明": t.detail || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(exportTasks);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "项目任务线");
+  XLSX.writeFile(wb, `${projName}_项目进度_${fmtDate(new Date())}.xlsx`);
+}
+
+// 覆盖旧的 init 增加接口调用
+const oldInit = init;
+init = async function() {
+  // 不再加载 localStorage
+  const defaultOnShelf = new Date(TODAY); defaultOnShelf.setDate(defaultOnShelf.getDate() + 30);
+  const defaultShip = new Date(TODAY);
+  document.getElementById('shipDate').value = fmtDate(defaultShip);
+  document.getElementById('onShelfDate').value = fmtDate(defaultOnShelf);
+  
+  // 读取 URL 参数，如果携带了 ?project=xxx 则默认选中该项目
+  const urlParams = new URLSearchParams(window.location.search);
+  const targetProject = urlParams.get('project');
+  if (targetProject) {
+    currentProjectName = targetProject;
+  }
+  
+  await fetchProjectList();
+  
+  setupModuleChips();
+  setupExecutorFilter();
+  recalcAll();
+  
+  // 修复：对于型号名称，只监听 change 事件（失去焦点或回车时触发），避免在输入过程中产生大量碎片型号文件
+  const projNameEl = document.getElementById('projName');
+  if (projNameEl) {
+    projNameEl.addEventListener('change', () => { saveState(); setupExecutorFilter(); renderView(); });
+  }
+
+  ['projCreator','projNote', 'opLead', 'designLead', 'feishuWebhook'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', () => { saveState(); setupExecutorFilter(); renderView(); });
+      el.addEventListener('change', () => { saveState(); setupExecutorFilter(); renderView(); });
+    }
+  });
+  document.getElementById('shipDate').addEventListener('change', () => { updateAnchorHint(); recalcAll(); });
+  document.getElementById('onShelfDate').addEventListener('change', () => { updateAnchorHint(); recalcAll(); });
+  updateAnchorHint();
+};
+// 启动
+init();
+</script>
+</body>
+</html>
